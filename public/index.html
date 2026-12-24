@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш год ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:25px 15px;min-height:100vh;
+font-family:Arial,sans-serif;color:#49323b;
+background:linear-gradient(135deg,#ffe0e9,#fff7f9,#f9dce8);
+display:flex;align-items:center;justify-content:center
+}
+.card{
+width:100%;max-width:650px;background:white;
+padding:30px;border-radius:25px;
+box-shadow:0 10px 40px #bd547f22
+}
+h1{text-align:center;color:#c65b80}
+.intro{text-align:center;line-height:1.8;font-size:19px}
+.heart{text-align:center;font-size:35px}
+.question{margin:25px 0}
+label{display:block;font-weight:bold;margin-bottom:10px;line-height:1.5}
+textarea{
+width:100%;min-height:100px;padding:13px;
+border:1px solid #edcbd7;border-radius:13px;
+font:16px Arial;resize:vertical
+}
+button{
+width:100%;padding:16px;border:0;border-radius:14px;
+background:#cf6688;color:white;font-size:17px;
+font-weight:bold;margin-top:15px
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section class="card" id="welcome">
+<div class="heart">♡</div>
+<h1>Для тебя</h1>
+<p class="intro">
+Здесь находятся вопросы, которые я чаще всего стесняюсь спросить
+<br><br>
+И это мой способ их спросить, даже когда мы на расстоянии
+</p>
+<button onclick="openQuestions()">Открыть вопросы ❤️</button>
+</section>
+
+<section class="card" id="questions" hidden>
+<div class="heart">♡</div>
+<h1>Наш год</h1>
+<p class="intro">Мне хочется вспомнить всё самое тёплое, что было между нами в этом году. ❤️</p>
+
+<form id="survey">
+<div class="question">
+<label>1. Какой момент этого года с нами ты вспоминаешь с самой большой улыбкой?</label>
+<textarea required name="q1"></textarea>
+</div>
+<div class="question">
+<label>2. Чего ты не ожидала, но это оказалось классным?</label>
+<textarea required name="q2"></textarea>
+</div>
+<div class="question">
+<label>3. Что в наших отношениях в этом году тебя особенно радовало?</label>
+<textarea required name="q3"></textarea>
+</div>
+<div class="question">
+<label>4. Какое твоё самое тёплое воспоминание о нас за год?</label>
+<textarea required name="q4"></textarea>
+</div>
+<div class="question">
+<label>5. Что тебе хочется сохранить из этого года в следующем?</label>
+<textarea required name="q5"></textarea>
+</div>
+<div class="question">
+<label>6. Одна маленькая цель для нас в следующем году — какая она?</label>
+<textarea required name="q6"></textarea>
+</div>
+<button type="submit">Отправить ответы ❤️</button>
+</form>
+<p id="status" class="intro"></p>
+</section>
+
+<script>
+function openQuestions(){
+document.getElementById('welcome').hidden=true;
+document.getElementById('questions').hidden=false;
+window.scrollTo(0,0);
+}
+document.getElementById('survey').addEventListener('submit',async function(e){
+e.preventDefault();
+const answers=Object.fromEntries(new FormData(this).entries());
+const button=this.querySelector('button');
+button.disabled=true;
+button.textContent='Отправляем...';
+try{
+const response=await fetch('/api/answers',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({answers:Object.entries(answers).map(([key,answer],i)=>({question:[
+'Какой момент этого года с нами ты вспоминаешь с самой большой улыбкой?',
+'Чего ты не ожидала, но это оказалось классным?',
+'Что в наших отношениях в этом году тебя особенно радовало?',
+'Какое твоё самое тёплое воспоминание о нас за год?',
+'Что тебе хочется сохранить из этого года в следующем?',
+'Одна маленькая цель для нас в следующем году — какая она?'
+][i],answer}))})
+});
+if(!response.ok)throw new Error();
+document.getElementById('questions').innerHTML='<div class="heart">💗</div><h1>Спасибо!</h1><p class="intro">Я обязательно прочитаю твои ответы. ❤️</p>';
+}catch(error){
+document.getElementById('status').textContent='Не удалось отправить ответы. Попробуй ещё раз.';
+button.disabled=false;
+button.textContent='Отправить ответы ❤️';
+}
+});
+</script>
+</body>
+</html>
