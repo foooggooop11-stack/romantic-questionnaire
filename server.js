@@ -9,10 +9,16 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.post("/api/answers", async (req, res) => {
   try {
-    const answers = req.body;
+    const answers = req.body.answers;
 
-    const message = Object.entries(answers)
-      .map(([question, answer]) => `${question}\n${answer}`)
+    if (!Array.isArray(answers)) {
+      return res.status(400).json({ success: false });
+    }
+
+    const message = answers
+      .map((item, index) => {
+        return `${index + 1}. ${item.question}\n${item.answer}`;
+      })
       .join("\n\n");
 
     const response = await fetch(
@@ -33,9 +39,13 @@ app.post("/api/answers", async (req, res) => {
 
     res.json({ success: true });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ success: false });
   }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on ${PORT}`));
+
+app.listen(PORT, () => {
+  console.log(`Server running on ${PORT}`);
+});
